@@ -201,10 +201,10 @@
           <label>Smoking history</label><span class="abbr">Smoking_History</span>
         </div>
         <div class="segmented" id="segSmoke">
-          <button type="button" data-v="0" class="on">No / never or former</button>
-          <button type="button" data-v="1">Current smoker</button>
+          <button type="button" data-v="0" class="on">No</button>
+          <button type="button" data-v="1">Yes</button>
         </div>
-        <p class="hint">Reference category: no current smoking.</p>
+        <p class="hint">Yes = current smoker; No = never or former smoker (reference category).</p>
       </div>
 
       <div class="field">
@@ -291,7 +291,7 @@
     <code>logit(p) = 8.161472 + 0.846·Smoking + 0.090798·Duration(yr) − 0.021915·Hb(g/L) − 0.039339·MCV(fL) + 0.011853·CRP(mg/L) − 0.140901·Albumin(g/L)</code>
     <p><b>Predicted probability</b></p>
     <code>p = 1 / (1 + exp(−logit(p)))</code>
-    <p>The intercept calibrates the model to the derivation cohort (448 patients, 96 events). Smoking is coded 1 for current smokers and 0 otherwise. If CRP is entered in mg/dL, or hemoglobin or albumin in g/dL, the calculator converts the value to mg/L or g/L before applying the coefficients.</p>
+    <p>The intercept calibrates the model to the derivation cohort (448 patients, 96 events). Smoking history is entered as Yes (current smoker, coded 1) or No (never or former smoker, coded 0). If CRP is entered in mg/dL, or hemoglobin or albumin in g/dL, the calculator converts the value to mg/L or g/L before applying the coefficients.</p>
   </div>
 
   <div class="table-wrap" style="margin-top:20px">
@@ -300,7 +300,7 @@
         <tr><th>Predictor</th><th>Unit / coding</th><th>β</th><th>OR (95% CI)</th><th>P</th><th>Direction</th><th>Nomogram scale (0–100)</th></tr>
       </thead>
       <tbody>
-        <tr><td>Smoking history</td><td class="num">1 = current smoker, 0 = otherwise</td><td class="num">0.846</td><td class="num">2.331 (1.298–4.187)</td><td class="num">0.005</td><td><span class="tag risk">Risk</span></td><td class="num">0–52</td></tr>
+        <tr><td>Smoking history</td><td class="num">1 = yes (current smoker), 0 = no</td><td class="num">0.846</td><td class="num">2.331 (1.298–4.187)</td><td class="num">0.005</td><td><span class="tag risk">Risk</span></td><td class="num">0–52</td></tr>
         <tr><td>Hemodialysis duration</td><td class="num">years</td><td class="num">0.0908</td><td class="num">1.095 (1.013–1.184)</td><td class="num">0.022</td><td><span class="tag risk">Risk</span></td><td class="num">0–26</td></tr>
         <tr><td>Hemoglobin</td><td class="num">g/L</td><td class="num">−0.0219</td><td class="num">0.978 (0.961–0.996)</td><td class="num">0.014</td><td><span class="tag prot">Protective</span></td><td class="num">0–13</td></tr>
         <tr><td>MCV</td><td class="num">fL</td><td class="num">−0.0393</td><td class="num">0.961 (0.929–0.995)</td><td class="num">0.026</td><td><span class="tag prot">Protective</span></td><td class="num">0–28</td></tr>
@@ -381,7 +381,7 @@
     <div class="note">
       <h3>Instructions</h3>
       <ol>
-        <li>Record smoking status as current smoking versus never or former smoking.</li>
+        <li>Record smoking history as Yes (current smoker) or No (never or former smoker).</li>
         <li>Enter the interval since initiation of maintenance hemodialysis, in years.</li>
         <li>Use the most recent pre-dialysis laboratory values from the same blood draw: hemoglobin, MCV, CRP and albumin.</li>
         <li>Switch units if your laboratory reports hemoglobin or albumin in g/dL, or CRP in mg/dL; conversion is automatic.</li>
@@ -564,7 +564,7 @@
     var p = prob(st);
     return [
       "MHD-ATB risk calculator",
-      "Current smoker: " + (st.smoking ? "yes" : "no"),
+      "Smoking history: " + (st.smoking ? "Yes" : "No"),
       "Dialysis duration: " + st.hd.toFixed(1) + " years",
       "Hemoglobin: " + toShown(st.hb, cfgHb, unitHb).toFixed(unitHb === "gl" ? 0 : 1) + " " + cfgHb[unitHb].unit,
       "MCV: " + st.mcv.toFixed(1) + " fL",
@@ -595,7 +595,7 @@
     var rows = [
       ["variable","value","unit","coefficient","contribution"],
       ["intercept","","",B.intercept,B.intercept],
-      ["smoking_history", st.smoking, "1=current smoker, 0=otherwise", B.smoking, B.smoking*st.smoking],
+      ["smoking_history", st.smoking, "1=yes (current smoker), 0=no", B.smoking, B.smoking*st.smoking],
       ["hemodialysis_duration", st.hd, "years", B.hd, B.hd*st.hd],
       ["hemoglobin", toShown(st.hb, cfgHb, unitHb), cfgHb[unitHb].unit, B.hb, B.hb*st.hb],
       ["mcv", st.mcv, "fL", B.mcv, B.mcv*st.mcv],
