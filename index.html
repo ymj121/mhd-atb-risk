@@ -174,7 +174,7 @@
     <p class="lede">
       A six-predictor logistic model derived and internally validated in a retrospective cohort
       (n = 640; 138 incident cases). Enter routinely available clinical and laboratory values to obtain
-      a patient-level predicted probability, a risk stratum, and the contribution of each predictor.
+      a patient-level predicted probability and the contribution of each predictor.
     </p>
     <div class="metrics">
       <div class="metric"><b>0.845</b><span>Training AUC (95% CI 0.798–0.892)</span></div>
@@ -262,19 +262,7 @@
         <div class="prob"><b id="pct">8.7</b><span>%</span></div>
         <div class="prob-sub" id="oddsTxt">Odds 1 : 10.5 · approximately 1 in 11.5 patients</div>
 
-        <div class="zonebar">
-          <div class="track">
-            <div class="z low"></div><div class="z mid"></div><div class="z high"></div>
-            <div class="mk" id="marker" style="left:30%"></div>
-          </div>
-          <div class="zonelbl">
-            <span style="width:30%">Low &lt;7%</span><span style="width:35%">Intermediate 7–20%</span><span style="width:35%">High ≥20%</span>
-          </div>
-        </div>
-
-        <div id="badgeWrap"><span class="badge mid"><i></i>Intermediate risk · predicted 8.7%</span></div>
-
-        <div class="action"><b>Suggested action</b><span id="adviceTxt"></span></div>
+        <div class="action"><b>How to read this estimate</b><span id="adviceTxt"></span></div>
 
         <div class="breakdown">
           <h4>Contribution to the log-odds</h4>
@@ -322,9 +310,8 @@
     </table>
   </div>
   <p class="hint" style="margin-top:10px">
-    Risk strata: predicted probability &lt;7% (low), 7–20% (intermediate), ≥20% (high), corresponding to the tertiles of
-    predicted risk in the derivation cohort (7.00% and 19.75%). Odds ratios and P values are those of the multivariable model
-    reported in the accompanying manuscript; the intercept was calibrated to the derivation cohort.
+    Reported odds ratios and P values are those of the multivariable model in the accompanying manuscript;
+    the intercept was calibrated to the derivation cohort.
   </p>
 </section>
 
@@ -398,15 +385,14 @@
         <li>Enter the interval since initiation of maintenance hemodialysis, in years.</li>
         <li>Use the most recent pre-dialysis laboratory values from the same blood draw: hemoglobin, MCV, CRP and albumin.</li>
         <li>Switch units if your laboratory reports hemoglobin or albumin in g/dL, or CRP in mg/dL; conversion is automatic.</li>
-        <li>Read the predicted probability together with the risk stratum. Values close to a cut-off should be interpreted in the light of the clinical picture.</li>
+        <li>Read the predicted probability in the context of the clinical picture; the estimate is continuous and has no threshold that separates patients into categories.</li>
       </ol>
     </div>
     <div class="note">
       <h3>Interpretation</h3>
       <ul>
-        <li><b>Low (&lt;7%)</b> — routine TB screening; reinforce general preventive measures.</li>
-        <li><b>Intermediate (7–20%)</b> — active case finding: symptom review, chest imaging and, where available, an interferon-γ release assay; reassess whenever laboratory values change.</li>
-        <li><b>High (≥20%)</b> — prompt microbiological work-up (sputum smear and culture, molecular testing) and consideration of isolation precautions until tuberculosis is excluded.</li>
+        <li>The output is the individual predicted probability of <i>newly diagnosed active</i> tuberculosis over the study follow-up. It is a continuous estimate; no cut-off is proposed or validated, and the decision to investigate should follow local protocols and clinical judgement.</li>
+        <li>Predictors were measured before or at the time of the initial TB work-up, so the estimate can support decisions about whether to initiate TB-specific investigations (symptom review, chest imaging, IGRA, microbiological or molecular testing).</li>
         <li>The model estimates the probability of <i>newly diagnosed active</i> tuberculosis. It does not distinguish pulmonary from extrapulmonary disease and is not a diagnostic test.</li>
         <li>A low MCV was associated with higher risk in this cohort, but MCV is not a tuberculosis-specific marker; iron status should be assessed separately.</li>
       </ul>
@@ -442,7 +428,6 @@
     alb:      -0.1409011389227721
   };
   var REF = { smoking:0, hd:0, hb:160, mcv:116, crp:0.7, alb:52.8 };
-  var CUT = { low:0.07, high:0.20 };
 
   var st = { smoking:0, hd:5, hb:100, mcv:90, crp:10, alb:38 };
   var unitHb = "gl", unitCrp = "mgl", unitAlb = "gl";
@@ -460,25 +445,7 @@
     return v.toFixed(1);
   }
 
-  function markerPos(p){
-    var lowW = 30, midW = 35, highW = 35;
-    if (p <= CUT.low) return (p/CUT.low)*lowW;
-    if (p <= CUT.high) return lowW + ((p-CUT.low)/(CUT.high-CUT.low))*midW;
-    var capped = Math.min(p, 0.9);
-    return lowW + midW + Math.min((capped-CUT.high)/(0.9-CUT.high),1)*highW;
-  }
-
-  function stratum(p){
-    if (p < CUT.low) return "low";
-    if (p < CUT.high) return "mid";
-    return "high";
-  }
-
-  var ADVICE = {
-    low:"Routine TB screening at admission. Reinforce general preventive measures and repeat the assessment if laboratory values change.",
-    mid:"Active case finding: structured symptom review, chest imaging and an interferon-γ release assay where available. Reassess at each laboratory review.",
-    high:"Prompt microbiological work-up (sputum smear and culture, molecular testing) and consideration of isolation precautions until active tuberculosis is excluded."
-  };
+  var ADVICE = "The output is an estimated probability, not a diagnosis. Interpret it alongside the clinical picture and local tuberculosis screening protocols, and re-assess the patient whenever laboratory values change.";
 
   var LABELS = { smoking:"Smoking", hd:"HD duration", hb:"Hemoglobin", mcv:"MCV", crp:"CRP", alb:"Albumin" };
   var ORDER  = ["smoking","hd","hb","mcv","crp","alb"];
@@ -515,12 +482,7 @@
     $("oddsTxt").textContent = oddsStr + " · approximately 1 in " +
                                (inv < 10 ? inv.toFixed(1) : Math.round(inv)) + " patients";
 
-    $("marker").style.left = markerPos(p).toFixed(2) + "%";
-
-    var k = stratum(p);
-    var label = k === "low" ? "Low risk" : (k === "mid" ? "Intermediate risk" : "High risk");
-    $("badgeWrap").innerHTML = '<span class="badge '+k+'"><i></i>'+label+' · predicted '+fmtPct(p)+'%</span>';
-    $("adviceTxt").textContent = ADVICE[k];
+    $("adviceTxt").textContent = ADVICE;
 
     $("vHd").innerHTML  = st.hd.toFixed(1) + "<small>years</small>";
     $("vHb").innerHTML  = toShown(st.hb, cfgHb, unitHb).toFixed(unitHb === "gl" ? 0 : 1) + "<small>"+cfgHb[unitHb].unit+"</small>";
@@ -599,7 +561,7 @@
   });
 
   function resultText(){
-    var p = prob(st), k = stratum(p);
+    var p = prob(st);
     return [
       "MHD-ATB risk calculator",
       "Current smoker: " + (st.smoking ? "yes" : "no"),
@@ -609,7 +571,6 @@
       "CRP: " + toShown(st.crp, cfgCrp, unitCrp).toFixed(unitCrp === "mgl" ? 1 : 2) + " " + cfgCrp[unitCrp].unit,
       "Albumin: " + toShown(st.alb, cfgAlb, unitAlb).toFixed(unitAlb === "gl" ? 1 : 2) + " " + cfgAlb[unitAlb].unit,
       "Predicted probability: " + fmtPct(p) + "%",
-      "Risk stratum: " + (k === "low" ? "low (<7%)" : (k === "mid" ? "intermediate (7-20%)" : "high (>=20%)")),
       "logit(p) = " + logit(st).toFixed(4)
     ].join("\n");
   }
